@@ -64,7 +64,7 @@ class _MyHomePageState extends State<MyHomePage> {
               sliderColor: Colors.orange,
               backgroundColor: Colors.orange.shade100,
               textColor: Colors.orange.shade900,
-              slideThreshold: 1.1,
+              slideThreshold: 1.0,
               onSlideComplete: () {},
               onSlideChange: (v) => setState(() => _progress = v),
             ),
@@ -199,6 +199,89 @@ class _MyHomePageState extends State<MyHomePage> {
               onSlideComplete: () {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text('Deleted!')),
+                );
+              },
+            ),
+            const SizedBox(height: 32),
+            _SectionLabel('textStyle'),
+            const SizedBox(height: 12),
+            DragWaveSlider(
+              text: 'SLIDE TO SEND',
+              sliderColor: Colors.blueGrey,
+              backgroundColor: Colors.blueGrey.shade100,
+              thumbIcon: Icons.send,
+              textStyle: TextStyle(
+                color: Colors.blueGrey.shade900,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 4,
+              ),
+              onSlideComplete: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Sent!')),
+                );
+              },
+            ),
+            const SizedBox(height: 32),
+            _SectionLabel('Completion animation — custom completionIcon'),
+            const SizedBox(height: 12),
+            DragWaveSlider(
+              text: 'Slide to Archive',
+              sliderColor: Colors.amber.shade700,
+              backgroundColor: Colors.amber.shade100,
+              textColor: Colors.amber.shade900,
+              thumbIcon: Icons.archive_outlined,
+              completionIcon: Icons.done_all,
+              completionHoldDuration: const Duration(seconds: 1),
+              onSlideComplete: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Archived!')),
+                );
+              },
+            ),
+            const SizedBox(height: 32),
+            _SectionLabel('animateCompletion = false'),
+            const SizedBox(height: 12),
+            DragWaveSlider(
+              text: 'Instant Completion',
+              sliderColor: Colors.brown,
+              backgroundColor: Colors.brown.shade100,
+              textColor: Colors.brown.shade800,
+              animateCompletion: false,
+              onSlideComplete: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('No glide, no checkmark.')),
+                );
+              },
+            ),
+            const SizedBox(height: 32),
+            _SectionLabel('dragAnywhere = false — thumb only'),
+            const SizedBox(height: 12),
+            DragWaveSlider(
+              text: 'Grab the Thumb',
+              sliderColor: Colors.pink,
+              backgroundColor: Colors.pink.shade100,
+              textColor: Colors.pink.shade800,
+              dragAnywhere: false,
+              onSlideComplete: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Thumb-only drag done!')),
+                );
+              },
+            ),
+            const SizedBox(height: 32),
+            _SectionLabel('Slow snap back — resetDuration + resetCurve'),
+            const SizedBox(height: 12),
+            DragWaveSlider(
+              text: 'Let Go Half Way',
+              sliderColor: Colors.cyan.shade700,
+              backgroundColor: Colors.cyan.shade100,
+              textColor: Colors.cyan.shade900,
+              resetDuration: const Duration(milliseconds: 900),
+              resetCurve: Curves.elasticOut,
+              onSlideComplete: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Made it all the way!')),
                 );
               },
             ),
