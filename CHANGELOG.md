@@ -1,3 +1,42 @@
+## 0.3.0
+
+### Added
+
+* **Async completion with loading, success and failure states** — new
+  `onSlideCompleteAsync: () async => bool`. While it runs the thumb shows a
+  spinner and the slider is locked. `true` shows `completionIcon`; `false` (or
+  a thrown error) turns the thumb `failureColor`, shows `failureIcon`, shakes
+  it and resets so the user can try again. Customize with `loadingWidget`,
+  `failureIcon` and `failureColor`
+* **`DragWaveSliderController`** — `reset()`, `complete()`, `value`, and a
+  `status` (`DragWaveSliderStatus.idle / loading / success / failure`) that
+  notifies listeners, so custom thumbs can react to each phase
+* **Accessibility** — the slider is now a button for screen readers (double tap
+  to activate) and can be focused and activated with Enter or Space. New
+  `semanticLabel`, `focusNode` and `autofocus`. A focus ring is shown on the
+  track border
+* **Haptic feedback** — opt in with `hapticFeedback: true`: a medium impact on
+  completion and a heavy impact on failure
+* Added `disabledColor` to replace the hard-coded grey of the disabled state
+* The constructor is now `const`
+* Added `topics`, `screenshots` and `issue_tracker` to the pubspec
+
+### Changed
+
+* `onSlideComplete` is now optional, as long as `onSlideCompleteAsync` is given.
+  Its type is `VoidCallback?` instead of `VoidCallback`; existing call sites
+  need no change
+* Widened the supported SDK range to Dart `^3.6.0` / Flutter `>=3.27.0` (0.2.0
+  wrongly required Dart 3.12)
+
+### Fixed
+
+* **Disabling the slider during its completion animation left it stuck.** A
+  common pattern — `enabled: !busy` with `busy` set in `onSlideComplete` — cut
+  the completion glide short, so the slider never reset and could not be
+  dragged again after re-enabling. Running animations now finish
+* Formatted the sources with `dart format`
+
 ## 0.2.0
 
 ### Added
@@ -20,8 +59,6 @@
   threshold re-triggered the callback on every pointer frame — a "slide to pay"
   could charge repeatedly. It now fires exactly once per completed slide and
   re-arms only after the slider drops back below the threshold
-* **RTL thumb icon was wrong.** The default icon ternary returned
-  `Icons.arrow_right` for both directions; RTL now correctly shows `Icons.arrow_left`
 * **`waveDuration` changes were ignored after the first build.** Added
   `didUpdateWidget` so the wave controller picks up new durations and reacts to
   `enabled` toggles

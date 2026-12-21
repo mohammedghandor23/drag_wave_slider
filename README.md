@@ -5,6 +5,10 @@ A beautiful and customizable drag slider widget with animated wave trail effect 
 ## Features
 
 - **Animated Wave Trail**: Beautiful wave animation that follows the slider thumb
+- **Async Actions**: Built-in loading, success and failure states for "slide to pay" style flows
+- **Controller**: Reset or complete the slider from code, and listen to its status
+- **Accessible**: Works with screen readers and the keyboard (Enter / Space)
+- **Haptic Feedback**: Optional vibration on completion and failure
 - **Completion Animation**: The thumb glides to the end and morphs into a checkmark on success
 - **Drag Anywhere**: Start a drag anywhere on the track, not just on the thumb
 - **Live Progress Callback**: React in real-time to drag position via `onSlideChange`
@@ -34,7 +38,7 @@ Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  drag_wave_slider: ^0.2.0
+  drag_wave_slider: ^0.3.0
 ```
 
 ## Usage
@@ -54,6 +58,62 @@ DragWaveSlider(
   onSlideComplete: () {
     print('Unlocked!');
   },
+)
+```
+
+### Async action — loading, success and failure
+
+Use `onSlideCompleteAsync` when the slide starts real work, such as a payment.
+The thumb shows a spinner until the future finishes. Return `true` for success
+or `false` for failure: on failure the thumb turns red, shakes and resets so the
+user can retry. A thrown error counts as a failure.
+
+```dart
+DragWaveSlider(
+  text: 'SLIDE TO PAY \$49',
+  thumbIcon: Icons.payment,
+  hapticFeedback: true,
+  onSlideCompleteAsync: () async {
+    final result = await paymentApi.charge(49);
+    return result.isApproved;
+  },
+)
+```
+
+### Controlling the slider with `DragWaveSliderController`
+
+```dart
+final controller = DragWaveSliderController();
+
+DragWaveSlider(
+  text: 'Slide to Lock',
+  controller: controller,
+  resetOnComplete: false,
+  onSlideComplete: () {},
+)
+
+controller.reset();     // back to the start, re-armed
+controller.complete();  // complete it from code
+controller.status;      // idle, loading, success or failure
+controller.value;       // 0.0 – 1.0
+```
+
+The controller is a `ChangeNotifier` that notifies when `status` changes, so you
+can rebuild a custom `thumbWidget` with `ListenableBuilder`. Remember to
+`dispose()` it.
+
+### Accessibility
+
+Screen reader users activate the slider with a double tap, and keyboard users
+focus it and press Enter or Space. The announced label defaults to `text`; set
+`semanticLabel` when `text` is not descriptive enough, or when you use
+`textWidget`.
+
+```dart
+DragWaveSlider(
+  text: 'SLIDE TO PAY',
+  semanticLabel: 'Pay 49 dollars',
+  onSlideComplete: () {},
 )
 ```
 
@@ -248,7 +308,8 @@ Directionality(
 | `text` | `String?` | — | Text label (required if `textWidget` is not set) |
 | `textWidget` | `Widget?` | `null` | Custom widget label (overrides `text`) |
 | `textStyle` | `TextStyle?` | `null` | Style merged over the default label style |
-| `onSlideComplete` | `VoidCallback` | required | Fires once per completed slide, when the threshold is reached |
+| `onSlideComplete` | `VoidCallback?` | `null` | Fires once per completed slide, when the threshold is reached |
+| `onSlideCompleteAsync` | `Future<bool> Function()?` | `null` | Async action run on completion; shows loading, then success (`true`) or failure (`false`). One of the two callbacks is required |
 | `onSlideChange` | `ValueChanged<double>?` | `null` | Fires continuously with drag progress (0.0–1.0) |
 | `resetOnComplete` | `bool` | `true` | Whether the thumb resets to start after completion |
 | `enabled` | `bool` | `true` | Whether the slider accepts user interaction |
@@ -266,10 +327,19 @@ Directionality(
 | `dragAnywhere` | `bool` | `true` | Whether a drag may start anywhere on the track, not just on the thumb |
 | `animateCompletion` | `bool` | `true` | Whether to glide the thumb to the end and morph its icon on completion |
 | `completionDuration` | `Duration` | `250ms` | Duration of the completion glide |
-| `completionHoldDuration` | `Duration` | `600ms` | How long the completion icon stays before resetting |
+| `completionHoldDuration` | `Duration` | `600ms` | How long the completion or failure icon stays before resetting |
 | `completionIcon` | `IconData` | `Icons.check` | Icon the thumb morphs into on completion |
 | `resetDuration` | `Duration` | `300ms` | Duration of the snap back to start (`Duration.zero` for instant) |
 | `resetCurve` | `Curve` | `Curves.easeOut` | Curve of the snap back to start |
+| `loadingWidget` | `Widget?` | spinner | Shown in the thumb while `onSlideCompleteAsync` runs |
+| `failureIcon` | `IconData` | `Icons.close` | Icon shown when `onSlideCompleteAsync` fails |
+| `failureColor` | `Color` | red | Thumb and trail color when `onSlideCompleteAsync` fails |
+| `disabledColor` | `Color?` | light grey | Thumb, trail and label color when `enabled` is false |
+| `controller` | `DragWaveSliderController?` | `null` | Reset or complete the slider from code and read its status |
+| `hapticFeedback` | `bool` | `false` | Vibrate on completion and on failure |
+| `semanticLabel` | `String?` | `text` | Label announced by screen readers |
+| `focusNode` | `FocusNode?` | `null` | Focus node for keyboard activation |
+| `autofocus` | `bool` | `false` | Whether the slider takes focus when first built |
 
 ## Example
 

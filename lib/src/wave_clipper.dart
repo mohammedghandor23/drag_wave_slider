@@ -31,15 +31,22 @@ class WaveClipper extends CustomClipper<Path> {
       while (x >= 0) {
         final next = (x - 20).clamp(0.0, size.width - r);
         final ramp = ((size.width - r - x) / (size.width - r)).clamp(0.0, 1.0);
-        final nextRamp = ((size.width - r - next) / (size.width - r)).clamp(0.0, 1.0);
+        final nextRamp = ((size.width - r - next) / (size.width - r)).clamp(
+          0.0,
+          1.0,
+        );
         final amp = waveAmp * ramp;
         final nextAmp = waveAmp * nextRamp;
         final cx = (x + next) / 2;
-        final cy = nextAmp *
-            sin(((size.width - cx) / waveLength) * 2 * pi + phase) +
-            nextAmp;
-        path.quadraticBezierTo(cx, cy, next,
-            amp * sin(((size.width - next) / waveLength) * 2 * pi + phase) + amp);
+        final cy =
+            nextAmp * sin(((size.width - cx) / waveLength) * 2 * pi + phase) +
+                nextAmp;
+        path.quadraticBezierTo(
+          cx,
+          cy,
+          next,
+          amp * sin(((size.width - next) / waveLength) * 2 * pi + phase) + amp,
+        );
         if (next == 0) break;
         x = next;
       }
@@ -48,7 +55,10 @@ class WaveClipper extends CustomClipper<Path> {
       while (x <= size.width - r) {
         final next = (x + 20).clamp(0.0, size.width - r);
         final ramp = ((size.width - r - x) / (size.width - r)).clamp(0.0, 1.0);
-        final nextRamp = ((size.width - r - next) / (size.width - r)).clamp(0.0, 1.0);
+        final nextRamp = ((size.width - r - next) / (size.width - r)).clamp(
+          0.0,
+          1.0,
+        );
         final amp = waveAmp * ramp;
         final nextAmp = waveAmp * nextRamp;
         final cx = (x + next) / 2;
@@ -56,13 +66,17 @@ class WaveClipper extends CustomClipper<Path> {
             nextAmp *
                 sin(((size.width - cx) / waveLength) * 2 * pi + phase + pi) -
             nextAmp;
-        path.quadraticBezierTo(cx, cy, next,
-            size.height -
-                amp *
-                    sin(((size.width - next) / waveLength) * 2 * pi +
-                        phase +
-                        pi) -
-                amp);
+        path.quadraticBezierTo(
+          cx,
+          cy,
+          next,
+          size.height -
+              amp *
+                  sin(
+                    ((size.width - next) / waveLength) * 2 * pi + phase + pi,
+                  ) -
+              amp,
+        );
         if (next >= size.width - r) break;
         x = next;
       }
@@ -86,10 +100,13 @@ class WaveClipper extends CustomClipper<Path> {
         final nextRamp = ((next - r) / (size.width - r)).clamp(0.0, 1.0);
         final nextAmp = waveAmp * nextRamp;
         final cx = (x + next) / 2;
-        final cy =
-            nextAmp * sin((cx / waveLength) * 2 * pi + phase) + nextAmp;
-        path.quadraticBezierTo(cx, cy, next,
-            nextAmp * sin((next / waveLength) * 2 * pi + phase) + nextAmp);
+        final cy = nextAmp * sin((cx / waveLength) * 2 * pi + phase) + nextAmp;
+        path.quadraticBezierTo(
+          cx,
+          cy,
+          next,
+          nextAmp * sin((next / waveLength) * 2 * pi + phase) + nextAmp,
+        );
         if (next >= size.width) break;
         x = next;
       }
@@ -103,11 +120,14 @@ class WaveClipper extends CustomClipper<Path> {
         final cy = size.height -
             nextAmp * sin((cx / waveLength) * 2 * pi + phase + pi) -
             nextAmp;
-        path.quadraticBezierTo(cx, cy, next,
-            size.height -
-                nextAmp *
-                    sin((next / waveLength) * 2 * pi + phase + pi) -
-                nextAmp);
+        path.quadraticBezierTo(
+          cx,
+          cy,
+          next,
+          size.height -
+              nextAmp * sin((next / waveLength) * 2 * pi + phase + pi) -
+              nextAmp,
+        );
         if (next <= r) break;
         x = next;
       }

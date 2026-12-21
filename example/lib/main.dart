@@ -30,6 +30,30 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   double _progress = 0.0;
+  bool _paymentShouldSucceed = true;
+  final _controller = DragWaveSliderController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  /// Pretends to call a payment API.
+  Future<bool> _pay() async {
+    await Future<void>.delayed(const Duration(seconds: 2));
+    if (!mounted) return false;
+    _showMessage(
+      _paymentShouldSucceed ? 'Payment approved!' : 'Payment declined.',
+    );
+    return _paymentShouldSucceed;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +67,56 @@ class _MyHomePageState extends State<MyHomePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            _SectionLabel('onSlideCompleteAsync — loading, success, failure'),
+            const SizedBox(height: 4),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Payment succeeds'),
+              value: _paymentShouldSucceed,
+              onChanged: (v) => setState(() => _paymentShouldSucceed = v),
+            ),
+            DragWaveSlider(
+              text: 'SLIDE TO PAY \$49',
+              semanticLabel: 'Pay 49 dollars',
+              sliderColor: Colors.teal,
+              backgroundColor: Colors.teal.shade50,
+              textColor: Colors.teal.shade800,
+              thumbIcon: Icons.payment,
+              hapticFeedback: true,
+              onSlideCompleteAsync: _pay,
+            ),
+            const SizedBox(height: 32),
+            _SectionLabel('DragWaveSliderController'),
+            const SizedBox(height: 12),
+            DragWaveSlider(
+              text: 'Slide to Lock',
+              controller: _controller,
+              resetOnComplete: false,
+              sliderColor: Colors.indigo,
+              backgroundColor: Colors.indigo.shade100,
+              textColor: Colors.indigo.shade800,
+              thumbIcon: Icons.lock_outline,
+              completionIcon: Icons.lock,
+              onSlideComplete: () => _showMessage('Locked!'),
+            ),
+            const SizedBox(height: 8),
+            ListenableBuilder(
+              listenable: _controller,
+              builder: (context, _) => Row(
+                children: [
+                  Expanded(child: Text('Status: ${_controller.status.name}')),
+                  TextButton(
+                    onPressed: _controller.complete,
+                    child: const Text('Complete'),
+                  ),
+                  TextButton(
+                    onPressed: _controller.reset,
+                    child: const Text('Reset'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 32),
             _SectionLabel('Basic'),
             const SizedBox(height: 12),
             DragWaveSlider(
