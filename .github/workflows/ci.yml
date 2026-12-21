@@ -7,14 +7,24 @@ on:
 
 jobs:
   test:
+    name: test (Flutter ${{ matrix.flutter }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lowest version pubspec.yaml supports, and the newest.
+        flutter: ["3.27.0", "stable"]
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: ${{ matrix.flutter != 'stable' && matrix.flutter || '' }}
           channel: stable
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed lib test example/lib
-      - run: flutter analyze
+      - if: matrix.flutter == 'stable'
+        run: dart format --output=none --set-exit-if-changed lib test example/lib
+      # Infos (e.g. upstream deprecations) are reported but do not fail the build.
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
-      - run: dart pub publish --dry-run
+      - if: matrix.flutter == 'stable'
+        run: dart pub publish --dry-run

@@ -815,8 +815,13 @@ void main() {
       final node = tester.getSemantics(
         find.bySemanticsLabel('Confirm payment'),
       );
-      expect(node.flagsCollection.isButton, isTrue);
-      expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      final semantics = tester.widget<Semantics>(
+        find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.label == 'Confirm payment',
+        ),
+      );
+      expect(semantics.properties.button, isTrue);
+      expect(semantics.properties.onTap, isNotNull);
 
       node.owner!.performAction(node.id, SemanticsAction.tap);
       await _settleSlider(tester);
