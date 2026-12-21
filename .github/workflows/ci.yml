@@ -15,7 +15,7 @@ jobs:
         # The lowest version pubspec.yaml supports, and the newest.
         flutter: ["3.27.0", "stable"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ matrix.flutter != 'stable' && matrix.flutter || '' }}
@@ -26,5 +26,11 @@ jobs:
       # Infos (e.g. upstream deprecations) are reported but do not fail the build.
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+      # Newer Flutter versions rewrite analysis_options.yaml during pub get.
+      # Log what changed, then restore the committed files so the dry-run
+      # checks the package as it is in git.
       - if: matrix.flutter == 'stable'
-        run: dart pub publish --dry-run
+        run: |
+          git diff
+          git checkout -- .
+          dart pub publish --dry-run
